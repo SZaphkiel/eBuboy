@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/post.dart';
 
-/// "Verified Official" badge shown next to admin authors.
+/// "Official" badge shown next to barangay-official authors.
 class OfficialBadge extends StatelessWidget {
   const OfficialBadge({super.key});
 
@@ -12,23 +12,22 @@ class OfficialBadge extends StatelessWidget {
     return Tooltip(
       message: 'Posted by a verified barangay official',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: AppColors.official,
-          borderRadius: BorderRadius.circular(6),
+          color: AppColors.official.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(999),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.verified_rounded, size: 12, color: Colors.white),
+            Icon(Icons.verified_rounded, size: 13, color: AppColors.official),
             SizedBox(width: 3),
             Text(
-              'OFFICIAL',
+              'Official',
               style: TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.5,
+                color: AppColors.official,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -38,6 +37,7 @@ class OfficialBadge extends StatelessWidget {
   }
 }
 
+/// Tinted pill with the category's icon and short label.
 class CategoryTag extends StatelessWidget {
   const CategoryTag({super.key, required this.category});
 
@@ -46,19 +46,23 @@ class CategoryTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AppColors.category(category);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(category.icon, size: 14, color: color),
-        const SizedBox(width: 4),
-        Text(
-          category.label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(category.icon, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(
+            category.shortLabel,
+            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
     );
   }
 }

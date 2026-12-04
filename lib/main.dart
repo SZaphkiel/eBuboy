@@ -25,7 +25,7 @@ class EBarangayApp extends StatelessWidget {
       title: 'eBarangay',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.light,
       home: const FeedScreen(),
     );
   }

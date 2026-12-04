@@ -8,60 +8,92 @@ import '../../domain/post.dart';
 class CategoryFilterBar extends ConsumerWidget {
   const CategoryFilterBar({super.key});
 
+  static const height = 56.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(feedFilterProvider);
     final notifier = ref.read(feedFilterProvider.notifier);
 
     return SizedBox(
-      height: 52,
+      height: height,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         children: [
-          _chip(
-            context,
+          _Pill(
             label: 'All',
-            icon: Icons.dynamic_feed_rounded,
-            color: Theme.of(context).colorScheme.primary,
-            isSelected: selected == null,
+            icon: Icons.auto_awesome_rounded,
+            color: AppColors.primary,
+            selected: selected == null,
             onTap: () => notifier.select(null),
           ),
           for (final c in PostCategory.values)
-            _chip(
-              context,
-              label: c.label,
+            _Pill(
+              label: c.shortLabel,
               icon: c.icon,
               color: AppColors.category(c),
-              isSelected: selected == c,
+              selected: selected == c,
               onTap: () => notifier.select(selected == c ? null : c),
             ),
         ],
       ),
     );
   }
+}
 
-  Widget _chip(
-    BuildContext context, {
-    required String label,
-    required IconData icon,
-    required Color color,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        selected: isSelected,
-        onSelected: (_) => onTap(),
-        avatar: Icon(icon, size: 18, color: isSelected ? Colors.white : color),
-        label: Text(label),
-        labelStyle: TextStyle(
-          color: isSelected ? Colors.white : null,
-          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: selected ? color : Colors.white,
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: selected
+                  ? [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 4))]
+                  : AppColors.softShadow,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: selected ? Colors.white : color),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : AppColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        selectedColor: color,
-        side: BorderSide(color: color.withValues(alpha: 0.5)),
       ),
     );
   }

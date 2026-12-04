@@ -2,45 +2,76 @@ import 'package:flutter/material.dart';
 
 import '../../features/feed/domain/post.dart';
 
-/// Central palette so category and status colors stay consistent everywhere.
+/// Bright, friendly palette. Category and status colors live here so they
+/// stay consistent across chips, cards and the tracker.
 abstract final class AppColors {
-  static const seed = Color(0xFF0B5FA5); // civic blue
-  static const official = Color(0xFF0B5FA5);
+  static const primary = Color(0xFF2563EB); // sky blue
+  static const official = Color(0xFF2563EB);
+  static const background = Color(0xFFF5F7FB);
+  static const surface = Colors.white;
+  static const ink = Color(0xFF101828);
+  static const muted = Color(0xFF667085);
+  static const line = Color(0xFFEAECF0);
+
+  static const alertGradient = LinearGradient(
+    colors: [Color(0xFFFF5A5F), Color(0xFFFF8A3D)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const headerGradient = LinearGradient(
+    colors: [Color(0xFFE0ECFF), Color(0xFFF5F7FB)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
 
   static Color category(PostCategory c) => switch (c) {
-        PostCategory.emergency => const Color(0xFFD32F2F),
-        PostCategory.meeting => const Color(0xFF5E35B1),
-        PostCategory.event => const Color(0xFF2E7D32),
-        PostCategory.infrastructure => const Color(0xFFEF6C00),
-        PostCategory.concern => const Color(0xFF546E7A),
+        PostCategory.emergency => const Color(0xFFF04438),
+        PostCategory.meeting => const Color(0xFF7A5AF8),
+        PostCategory.event => const Color(0xFF12B76A),
+        PostCategory.infrastructure => const Color(0xFFF79009),
+        PostCategory.concern => const Color(0xFF0BA5EC),
       };
 
   static Color status(ReportStatus s) => switch (s) {
-        ReportStatus.pending => const Color(0xFF9E9E9E),
-        ReportStatus.inProgress => const Color(0xFFF9A825),
-        ReportStatus.resolved => const Color(0xFF2E7D32),
+        ReportStatus.pending => const Color(0xFF98A2B3),
+        ReportStatus.inProgress => const Color(0xFFF79009),
+        ReportStatus.resolved => const Color(0xFF12B76A),
       };
+
+  /// Soft, low-contrast shadow used instead of card borders.
+  static const softShadow = [
+    BoxShadow(color: Color(0x0F101828), blurRadius: 16, offset: Offset(0, 6)),
+    BoxShadow(color: Color(0x08101828), blurRadius: 4, offset: Offset(0, 1)),
+  ];
 }
 
 abstract final class AppTheme {
-  static ThemeData light() => _build(Brightness.light);
-  static ThemeData dark() => _build(Brightness.dark);
-
-  static ThemeData _build(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(seedColor: AppColors.seed, brightness: brightness);
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: scheme.surfaceContainerLowest,
-      cardTheme: CardThemeData(
+  static ThemeData light() {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppColors.primary,
+      primary: AppColors.primary,
+      surface: AppColors.surface,
+    );
+    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    return base.copyWith(
+      scaffoldBackgroundColor: AppColors.background,
+      textTheme: base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
       ),
-      chipTheme: const ChipThemeData(showCheckmark: false),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        shape: StadiumBorder(),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     );
   }
 }

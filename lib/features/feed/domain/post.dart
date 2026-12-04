@@ -5,16 +5,19 @@ import '../../auth/domain/app_user.dart';
 
 /// Feed categories. `id` is what is stored in Firestore — never rename it.
 enum PostCategory {
-  emergency('emergency', 'Emergency / Accident', Icons.warning_amber_rounded),
-  meeting('meeting', 'Barangay Meeting', Icons.groups_rounded),
-  event('event', 'Community Event', Icons.celebration_rounded),
-  infrastructure('infrastructure', 'Infrastructure / Repair', Icons.construction_rounded),
-  concern('concern', 'General Concern', Icons.chat_bubble_outline_rounded);
+  emergency('emergency', 'Emergency / Accident', 'Emergency', Icons.warning_amber_rounded),
+  meeting('meeting', 'Barangay Meeting', 'Meeting', Icons.groups_rounded),
+  event('event', 'Community Event', 'Event', Icons.celebration_rounded),
+  infrastructure('infrastructure', 'Infrastructure / Repair', 'Repairs', Icons.construction_rounded),
+  concern('concern', 'General Concern', 'Concern', Icons.chat_bubble_outline_rounded);
 
-  const PostCategory(this.id, this.label, this.icon);
+  const PostCategory(this.id, this.label, this.shortLabel, this.icon);
 
   final String id;
   final String label;
+
+  /// Compact label for chips and tags.
+  final String shortLabel;
   final IconData icon;
 
   /// Categories whose posts enter the status-tracking pipeline.

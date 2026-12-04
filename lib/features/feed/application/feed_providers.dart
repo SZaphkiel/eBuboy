@@ -29,6 +29,35 @@ final feedProvider = StreamProvider<List<Post>>((ref) {
   return ref.watch(feedRepositoryProvider).watchFeed(category: category);
 });
 
+/// Pinned critical/high emergencies, shown as the alert hero above the feed.
+final activeAlertsProvider = StreamProvider<List<Post>>((ref) {
+  return ref
+      .watch(feedRepositoryProvider)
+      .watchFeed(category: PostCategory.emergency, limit: 10)
+      .map((posts) => posts
+          .where((p) => p.isPinned && p.priority != PostPriority.normal)
+          .toList());
+});
+
+class FeedStats {
+  const FeedStats({required this.alerts, required this.ongoing, required this.resolved});
+  final int alerts;
+  final int ongoing;
+  final int resolved;
+}
+
+/// Small at-a-glance numbers for the header. For production, swap this for
+/// Firestore aggregation `count()` queries or a stats doc kept by a function.
+final feedStatsProvider = StreamProvider<FeedStats>((ref) {
+  return ref.watch(feedRepositoryProvider).watchFeed(limit: 200).map(
+        (posts) => FeedStats(
+          alerts: posts.where((p) => p.category == PostCategory.emergency).length,
+          ongoing: posts.where((p) => p.status == ReportStatus.inProgress).length,
+          resolved: posts.where((p) => p.status == ReportStatus.resolved).length,
+        ),
+      );
+});
+
 final hasUpvotedProvider = StreamProvider.family<bool, String>((ref, postId) {
   final user = ref.watch(currentUserProvider);
   return ref.watch(feedRepositoryProvider).watchHasUpvoted(postId: postId, uid: user.uid);
