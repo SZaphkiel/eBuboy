@@ -47,12 +47,18 @@ class PostCard extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               post.title,
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.25),
+              style: text.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                height: 1.25,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               post.body,
-              style: text.bodyMedium?.copyWith(color: const Color(0xFF475467), height: 1.4),
+              style: text.bodyMedium?.copyWith(
+                color: const Color(0xFF475467),
+                height: 1.4,
+              ),
             ),
             if (post.imageUrls.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -68,7 +74,10 @@ class PostCard extends ConsumerWidget {
                         : const ColoredBox(color: AppColors.background),
                     errorBuilder: (_, _, _) => const ColoredBox(
                       color: AppColors.background,
-                      child: Icon(Icons.image_not_supported_outlined, color: AppColors.muted),
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ),
                 ),
@@ -109,7 +118,11 @@ class _PinnedTag extends StatelessWidget {
           SizedBox(width: 3),
           Text(
             'Pinned',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFB54708)),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFFB54708),
+            ),
           ),
         ],
       ),
@@ -135,21 +148,41 @@ class _Header extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: post.isOfficial
-                ? const LinearGradient(colors: [Color(0xFF2563EB), Color(0xFF60A5FA)])
-                : LinearGradient(colors: [accent.withValues(alpha: 0.85), accent.withValues(alpha: 0.5)]),
+                ? const LinearGradient(
+                    colors: [Color(0xFF2563EB), Color(0xFF60A5FA)],
+                  )
+                : LinearGradient(
+                    colors: [
+                      accent.withValues(alpha: 0.85),
+                      accent.withValues(alpha: 0.5),
+                    ],
+                  ),
             image: post.authorPhotoUrl != null
-                ? DecorationImage(image: NetworkImage(post.authorPhotoUrl!), fit: BoxFit.cover)
+                ? DecorationImage(
+                    image: NetworkImage(post.authorPhotoUrl!),
+                    fit: BoxFit.cover,
+                  )
                 : null,
           ),
           alignment: Alignment.center,
           child: post.authorPhotoUrl != null
               ? null
               : post.isOfficial
-                  ? const Icon(Icons.account_balance_rounded, size: 19, color: Colors.white)
-                  : Text(
-                      post.authorName.isNotEmpty ? post.authorName[0].toUpperCase() : '?',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
-                    ),
+              ? const Icon(
+                  Icons.account_balance_rounded,
+                  size: 19,
+                  color: Colors.white,
+                )
+              : Text(
+                  post.authorName.isNotEmpty
+                      ? post.authorName[0].toUpperCase()
+                      : '?',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -162,7 +195,10 @@ class _Header extends StatelessWidget {
                     child: Text(
                       post.authorName,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                   if (post.isOfficial) ...[
@@ -176,21 +212,34 @@ class _Header extends StatelessWidget {
                 children: [
                   Text(
                     timeAgo(post.createdAt),
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
                   ),
                   if (post.locationLabel != null) ...[
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 6),
-                      child: Text('·', style: TextStyle(color: AppColors.muted)),
+                      child: Text(
+                        '·',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
                     ),
-                    const Icon(Icons.place_outlined, size: 13, color: AppColors.muted),
+                    const Icon(
+                      Icons.place_outlined,
+                      size: 13,
+                      color: AppColors.muted,
+                    ),
                     const SizedBox(width: 2),
                     Flexible(
                       child: Text(
                         post.locationLabel!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -227,14 +276,22 @@ class _ActionBar extends ConsumerWidget {
           active: hasUpvoted,
           onTap: () {
             final uid = ref.read(currentUserProvider).uid;
-            ref.read(feedRepositoryProvider).toggleUpvote(postId: post.id, uid: uid);
+            ref
+                .read(feedRepositoryProvider)
+                .toggleUpvote(postId: post.id, uid: uid);
           },
         ),
         TextButton.icon(
-          style: TextButton.styleFrom(foregroundColor: AppColors.muted, shape: const StadiumBorder()),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.muted,
+            shape: const StadiumBorder(),
+          ),
           onPressed: () {}, // TODO: navigate to post detail / comments
           icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-          label: Text('${post.commentCount}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          label: Text(
+            '${post.commentCount}',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
         const Spacer(),
         if (post.status != null)
@@ -252,7 +309,11 @@ class _ActionBar extends ConsumerWidget {
           IconButton(
             tooltip: 'Share',
             onPressed: () {}, // TODO: share sheet
-            icon: const Icon(Icons.ios_share_rounded, size: 20, color: AppColors.muted),
+            icon: const Icon(
+              Icons.ios_share_rounded,
+              size: 20,
+              color: AppColors.muted,
+            ),
           ),
       ],
     );

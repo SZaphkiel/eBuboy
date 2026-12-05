@@ -6,6 +6,9 @@ abstract interface class FeedRepository {
   /// Pinned official posts first, then newest. `category == null` → all.
   Stream<List<Post>> watchFeed({PostCategory? category, int limit = 30});
 
+  /// Posts written by one user, newest first (for the profile page).
+  Stream<List<Post>> watchUserPosts(String uid, {int limit = 50});
+
   Stream<bool> watchHasUpvoted({required String postId, required String uid});
 
   Future<void> toggleUpvote({required String postId, required String uid});
@@ -29,12 +32,16 @@ class FirestoreFeedRepository implements FeedRepository {
 
   final FirebaseFirestore _db;
 
-  CollectionReference<Map<String, dynamic>> get _posts => _db.collection('posts');
+  CollectionReference<Map<String, dynamic>> get _posts =>
+      _db.collection('posts');
 
   @override
   Stream<List<Post>> watchFeed({PostCategory? category, int limit = 30}) {
     // Requires the composite indexes in firestore.indexes.json.
-    Query<Map<String, dynamic>> q = _posts.where('moderation', isEqualTo: 'visible');
+    Query<Map<String, dynamic>> q = _posts.where(
+      'moderation',
+      isEqualTo: 'visible',
+    );
     if (category != null) q = q.where('category', isEqualTo: category.id);
     q = q
         .orderBy('isPinned', descending: true)
@@ -44,11 +51,29 @@ class FirestoreFeedRepository implements FeedRepository {
   }
 
   @override
-  Stream<bool> watchHasUpvoted({required String postId, required String uid}) =>
-      _posts.doc(postId).collection('upvotes').doc(uid).snapshots().map((d) => d.exists);
+  Stream<List<Post>> watchUserPosts(String uid, {int limit = 50}) => _posts
+      // `moderation` filter keeps the query within what the rules allow.
+      .where('authorId', isEqualTo: uid)
+      .where('moderation', isEqualTo: 'visible')
+      .orderBy('createdAt', descending: true)
+      .limit(limit)
+      .snapshots()
+      .map((s) => s.docs.map(Post.fromFirestore).toList());
 
   @override
-  Future<void> toggleUpvote({required String postId, required String uid}) async {
+  Stream<bool> watchHasUpvoted({required String postId, required String uid}) =>
+      _posts
+          .doc(postId)
+          .collection('upvotes')
+          .doc(uid)
+          .snapshots()
+          .map((d) => d.exists);
+
+  @override
+  Future<void> toggleUpvote({
+    required String postId,
+    required String uid,
+  }) async {
     // The upvote doc is the source of truth; a Cloud Function trigger keeps
     // posts/{id}.upvoteCount in sync so clients can't tamper with the count.
     final ref = _posts.doc(postId).collection('upvotes').doc(uid);

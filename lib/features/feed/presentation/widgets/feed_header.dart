@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/application/current_user_provider.dart';
+import '../../../profile/presentation/profile_screen.dart';
 import '../../application/feed_providers.dart';
 
 /// Friendly greeting, role switch (demo), notification bell and quick stats.
@@ -25,7 +27,7 @@ class FeedHeader extends ConsumerWidget {
 
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.headerGradient),
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 12, 12, 8),
+      padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -51,6 +53,21 @@ class FeedHeader extends ConsumerWidget {
                 ),
               ),
               _BellButton(onTap: () {}),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: 'Open profile',
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfileScreen(),
+                    ),
+                  ),
+                  child: Hero(
+                    tag: 'profile-avatar',
+                    child: UserAvatar(user: user, size: 44, ring: true),
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -78,23 +95,7 @@ class FeedHeader extends ConsumerWidget {
               ),
             ],
           ),
-          if (!kUseFirebase) ...[
-            const SizedBox(height: 4),
-            // Demo-only: preview the admin experience without real auth.
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.muted,
-                padding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-              ),
-              onPressed: () => ref.read(currentUserProvider.notifier).toggleRole(),
-              icon: Icon(
-                user.isAdmin ? Icons.admin_panel_settings_rounded : Icons.person_rounded,
-                size: 18,
-              ),
-              label: Text(user.isAdmin ? 'Admin' : 'Resident'),
-            ),
-          ],
+          const SizedBox(height: 8),
         ],
       ),
     );
@@ -144,14 +145,20 @@ class _StatPill extends StatelessWidget {
                     child: Text(
                       value?.toString() ?? '–',
                       key: ValueKey(value),
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                   Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.muted,
+                    ),
                   ),
                 ],
               ),
@@ -182,7 +189,10 @@ class _BellButton extends StatelessWidget {
           child: Badge(
             smallSize: 9,
             backgroundColor: Color(0xFFF04438),
-            child: Icon(Icons.notifications_none_rounded, semanticLabel: 'Notifications'),
+            child: Icon(
+              Icons.notifications_none_rounded,
+              semanticLabel: 'Notifications',
+            ),
           ),
         ),
       ),

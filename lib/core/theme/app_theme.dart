@@ -19,25 +19,27 @@ abstract final class AppColors {
     end: Alignment.bottomRight,
   );
 
+  static const headerTop = Color(0xFFE0ECFF);
+
   static const headerGradient = LinearGradient(
-    colors: [Color(0xFFE0ECFF), Color(0xFFF5F7FB)],
+    colors: [headerTop, background],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
   static Color category(PostCategory c) => switch (c) {
-        PostCategory.emergency => const Color(0xFFF04438),
-        PostCategory.meeting => const Color(0xFF7A5AF8),
-        PostCategory.event => const Color(0xFF12B76A),
-        PostCategory.infrastructure => const Color(0xFFF79009),
-        PostCategory.concern => const Color(0xFF0BA5EC),
-      };
+    PostCategory.emergency => const Color(0xFFF04438),
+    PostCategory.meeting => const Color(0xFF7A5AF8),
+    PostCategory.event => const Color(0xFF12B76A),
+    PostCategory.infrastructure => const Color(0xFFF79009),
+    PostCategory.concern => const Color(0xFF0BA5EC),
+  };
 
   static Color status(ReportStatus s) => switch (s) {
-        ReportStatus.pending => const Color(0xFF98A2B3),
-        ReportStatus.inProgress => const Color(0xFFF79009),
-        ReportStatus.resolved => const Color(0xFF12B76A),
-      };
+    ReportStatus.pending => const Color(0xFF98A2B3),
+    ReportStatus.inProgress => const Color(0xFFF79009),
+    ReportStatus.resolved => const Color(0xFF12B76A),
+  };
 
   /// Soft, low-contrast shadow used instead of card borders.
   static const softShadow = [
@@ -56,7 +58,10 @@ abstract final class AppTheme {
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
-      textTheme: base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
+      textTheme: base.textTheme.apply(
+        bodyColor: AppColors.ink,
+        displayColor: AppColors.ink,
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
@@ -71,7 +76,9 @@ abstract final class AppTheme {
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
       ),
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 }

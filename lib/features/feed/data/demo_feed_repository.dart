@@ -14,13 +14,19 @@ class DemoFeedRepository implements FeedRepository {
   final _changes = StreamController<void>.broadcast();
 
   @override
-  Stream<List<Post>> watchFeed({PostCategory? category, int limit = 30}) async* {
+  Stream<List<Post>> watchFeed({
+    PostCategory? category,
+    int limit = 30,
+  }) async* {
     List<Post> snapshot() {
-      final list = _posts.where((p) => category == null || p.category == category).toList()
-        ..sort((a, b) {
-          if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
-          return b.createdAt.compareTo(a.createdAt);
-        });
+      final list =
+          _posts
+              .where((p) => category == null || p.category == category)
+              .toList()
+            ..sort((a, b) {
+              if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
+              return b.createdAt.compareTo(a.createdAt);
+            });
       return list.take(limit).toList();
     }
 
@@ -31,7 +37,24 @@ class DemoFeedRepository implements FeedRepository {
   }
 
   @override
-  Stream<bool> watchHasUpvoted({required String postId, required String uid}) async* {
+  Stream<List<Post>> watchUserPosts(String uid, {int limit = 50}) async* {
+    List<Post> snapshot() =>
+        (_posts.where((p) => p.authorId == uid).toList()
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+            .take(limit)
+            .toList();
+
+    yield snapshot();
+    await for (final _ in _changes.stream) {
+      yield snapshot();
+    }
+  }
+
+  @override
+  Stream<bool> watchHasUpvoted({
+    required String postId,
+    required String uid,
+  }) async* {
     yield _upvotes.contains('$postId|$uid');
     await for (final _ in _changes.stream) {
       yield _upvotes.contains('$postId|$uid');
@@ -39,11 +62,17 @@ class DemoFeedRepository implements FeedRepository {
   }
 
   @override
-  Future<void> toggleUpvote({required String postId, required String uid}) async {
+  Future<void> toggleUpvote({
+    required String postId,
+    required String uid,
+  }) async {
     final key = '$postId|$uid';
     final added = _upvotes.add(key);
     if (!added) _upvotes.remove(key);
-    _replace(postId, (p) => p.copyWithCounts(upvoteCount: p.upvoteCount + (added ? 1 : -1)));
+    _replace(
+      postId,
+      (p) => p.copyWithCounts(upvoteCount: p.upvoteCount + (added ? 1 : -1)),
+    );
   }
 
   @override
@@ -86,7 +115,8 @@ class DemoFeedRepository implements FeedRepository {
         priority: PostPriority.critical,
         isPinned: true,
         title: 'Flood warning: Purok 3 and 4 riverside',
-        body: 'Water level at the creek is rising. Residents near the riverbank, '
+        body:
+            'Water level at the creek is rising. Residents near the riverbank, '
             'please move to the covered court evacuation center now.',
         purok: 'Purok 3',
         street: 'Riverside Rd.',
@@ -104,7 +134,8 @@ class DemoFeedRepository implements FeedRepository {
         assignedTeam: 'Engineering Team B',
         progressPercent: 60,
         title: 'Large pothole on Mabini St.',
-        body: 'Two motorcycles have already slipped here. Near the sari-sari store.',
+        body:
+            'Two motorcycles have already slipped here. Near the sari-sari store.',
         imageUrls: const ['https://picsum.photos/seed/pothole/800/450'],
         purok: 'Purok 1',
         street: 'Mabini St.',
@@ -120,7 +151,8 @@ class DemoFeedRepository implements FeedRepository {
         category: PostCategory.meeting,
         priority: PostPriority.high,
         title: 'Barangay Assembly — Saturday 9 AM',
-        body: 'Agenda: 2027 budget, drainage project, and peace & order. '
+        body:
+            'Agenda: 2027 budget, drainage project, and peace & order. '
             'Venue: Barangay Hall.',
         createdAt: now.subtract(const Duration(days: 1)),
         upvoteCount: 22,
@@ -158,6 +190,23 @@ class DemoFeedRepository implements FeedRepository {
         commentCount: 11,
       ),
       Post(
+        id: 'p7',
+        authorId: 'res-7',
+        authorName: 'Maria Santos',
+        authorRole: UserRole.resident,
+        category: PostCategory.concern,
+        status: ReportStatus.resolved,
+        assignedTeam: 'Barangay Tanod',
+        progressPercent: 100,
+        title: 'Stray dogs near the elementary school',
+        body: 'A pack of dogs has been chasing kids at dismissal time.',
+        purok: 'Purok 1',
+        street: 'Mabini St.',
+        createdAt: now.subtract(const Duration(days: 9)),
+        upvoteCount: 19,
+        commentCount: 5,
+      ),
+      Post(
         id: 'p6',
         authorId: 'res-9',
         authorName: 'Youth Council',
@@ -176,30 +225,41 @@ class DemoFeedRepository implements FeedRepository {
 extension on Post {
   Post copyWithCounts({int? upvoteCount}) => _copy(upvoteCount: upvoteCount);
 
-  Post copyWithStatus({required ReportStatus status, String? assignedTeam, int? progressPercent}) =>
-      _copy(status: status, assignedTeam: assignedTeam, progressPercent: progressPercent);
+  Post copyWithStatus({
+    required ReportStatus status,
+    String? assignedTeam,
+    int? progressPercent,
+  }) => _copy(
+    status: status,
+    assignedTeam: assignedTeam,
+    progressPercent: progressPercent,
+  );
 
-  Post _copy({int? upvoteCount, ReportStatus? status, String? assignedTeam, int? progressPercent}) =>
-      Post(
-        id: id,
-        authorId: authorId,
-        authorName: authorName,
-        authorPhotoUrl: authorPhotoUrl,
-        authorRole: authorRole,
-        category: category,
-        title: title,
-        body: body,
-        imageUrls: imageUrls,
-        purok: purok,
-        street: street,
-        status: status ?? this.status,
-        priority: priority,
-        isPinned: isPinned,
-        upvoteCount: upvoteCount ?? this.upvoteCount,
-        commentCount: commentCount,
-        assignedTeam: assignedTeam ?? this.assignedTeam,
-        progressPercent: progressPercent ?? this.progressPercent,
-        createdAt: createdAt,
-        updatedAt: DateTime.now(),
-      );
+  Post _copy({
+    int? upvoteCount,
+    ReportStatus? status,
+    String? assignedTeam,
+    int? progressPercent,
+  }) => Post(
+    id: id,
+    authorId: authorId,
+    authorName: authorName,
+    authorPhotoUrl: authorPhotoUrl,
+    authorRole: authorRole,
+    category: category,
+    title: title,
+    body: body,
+    imageUrls: imageUrls,
+    purok: purok,
+    street: street,
+    status: status ?? this.status,
+    priority: priority,
+    isPinned: isPinned,
+    upvoteCount: upvoteCount ?? this.upvoteCount,
+    commentCount: commentCount,
+    assignedTeam: assignedTeam ?? this.assignedTeam,
+    progressPercent: progressPercent ?? this.progressPercent,
+    createdAt: createdAt,
+    updatedAt: DateTime.now(),
+  );
 }

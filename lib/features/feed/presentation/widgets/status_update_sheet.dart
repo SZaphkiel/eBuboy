@@ -48,27 +48,38 @@ class _StatusUpdateSheetState extends ConsumerState<_StatusUpdateSheet> {
     setState(() => _saving = true);
     final admin = ref.read(currentUserProvider);
     try {
-      await ref.read(feedRepositoryProvider).updateStatus(
+      await ref
+          .read(feedRepositoryProvider)
+          .updateStatus(
             postId: widget.post.id,
             status: _status,
             adminUid: admin.uid,
             adminName: admin.displayName,
             note: _note.text.trim(),
             assignedTeam: _team.text.trim().isEmpty ? null : _team.text.trim(),
-            progressPercent: _status == ReportStatus.resolved ? 100 : _progress.round(),
+            progressPercent: _status == ReportStatus.resolved
+                ? 100
+                : _progress.round(),
           );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Update failed: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Update failed: $e')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,7 +90,8 @@ class _StatusUpdateSheetState extends ConsumerState<_StatusUpdateSheet> {
           const SizedBox(height: 16),
           SegmentedButton<ReportStatus>(
             segments: [
-              for (final s in ReportStatus.values) ButtonSegment(value: s, label: Text(s.label)),
+              for (final s in ReportStatus.values)
+                ButtonSegment(value: s, label: Text(s.label)),
             ],
             selected: {_status},
             onSelectionChanged: (s) => setState(() => _status = s.first),
@@ -116,7 +128,10 @@ class _StatusUpdateSheetState extends ConsumerState<_StatusUpdateSheet> {
           FilledButton(
             onPressed: _saving ? null : _submit,
             child: _saving
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Text('Publish update'),
           ),
         ],

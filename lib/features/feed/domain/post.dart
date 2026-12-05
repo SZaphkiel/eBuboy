@@ -5,11 +5,26 @@ import '../../auth/domain/app_user.dart';
 
 /// Feed categories. `id` is what is stored in Firestore — never rename it.
 enum PostCategory {
-  emergency('emergency', 'Emergency / Accident', 'Emergency', Icons.warning_amber_rounded),
+  emergency(
+    'emergency',
+    'Emergency / Accident',
+    'Emergency',
+    Icons.warning_amber_rounded,
+  ),
   meeting('meeting', 'Barangay Meeting', 'Meeting', Icons.groups_rounded),
   event('event', 'Community Event', 'Event', Icons.celebration_rounded),
-  infrastructure('infrastructure', 'Infrastructure / Repair', 'Repairs', Icons.construction_rounded),
-  concern('concern', 'General Concern', 'Concern', Icons.chat_bubble_outline_rounded);
+  infrastructure(
+    'infrastructure',
+    'Infrastructure / Repair',
+    'Repairs',
+    Icons.construction_rounded,
+  ),
+  concern(
+    'concern',
+    'General Concern',
+    'Concern',
+    Icons.chat_bubble_outline_rounded,
+  );
 
   const PostCategory(this.id, this.label, this.shortLabel, this.icon);
 
@@ -21,7 +36,8 @@ enum PostCategory {
   final IconData icon;
 
   /// Categories whose posts enter the status-tracking pipeline.
-  bool get isTrackable => this == emergency || this == infrastructure || this == concern;
+  bool get isTrackable =>
+      this == emergency || this == infrastructure || this == concern;
 
   static PostCategory fromId(String? id) =>
       values.firstWhere((c) => c.id == id, orElse: () => PostCategory.concern);
@@ -153,22 +169,22 @@ class Post {
   /// Payload for a *new* post. Counters, pin and status changes are
   /// server/admin-owned and are not written from here.
   Map<String, dynamic> toCreateMap() => {
-        'authorId': authorId,
-        'authorName': authorName,
-        'authorPhotoUrl': authorPhotoUrl,
-        'authorRole': authorRole.id,
-        'category': category.id,
-        'title': title,
-        'body': body,
-        'imageUrls': imageUrls,
-        'location': {'purok': purok, 'street': street},
-        'status': category.isTrackable ? ReportStatus.pending.id : null,
-        'priority': priority.id,
-        'isPinned': false,
-        'moderation': 'visible',
-        'upvoteCount': 0,
-        'commentCount': 0,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+    'authorId': authorId,
+    'authorName': authorName,
+    'authorPhotoUrl': authorPhotoUrl,
+    'authorRole': authorRole.id,
+    'category': category.id,
+    'title': title,
+    'body': body,
+    'imageUrls': imageUrls,
+    'location': {'purok': purok, 'street': street},
+    'status': category.isTrackable ? ReportStatus.pending.id : null,
+    'priority': priority.id,
+    'isPinned': false,
+    'moderation': 'visible',
+    'upvoteCount': 0,
+    'commentCount': 0,
+    'createdAt': FieldValue.serverTimestamp(),
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
 }

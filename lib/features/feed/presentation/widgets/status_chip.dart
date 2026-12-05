@@ -6,7 +6,12 @@ import '../../domain/post.dart';
 /// Three-step tracker (Reported → In progress → Resolved) so residents can
 /// see at a glance how far along their report is.
 class StatusTracker extends StatelessWidget {
-  const StatusTracker({super.key, required this.status, this.progressPercent, this.assignedTeam});
+  const StatusTracker({
+    super.key,
+    required this.status,
+    this.progressPercent,
+    this.assignedTeam,
+  });
 
   final ReportStatus status;
   final int? progressPercent;
@@ -19,7 +24,8 @@ class StatusTracker extends StatelessWidget {
     final color = AppColors.status(status);
     final current = ReportStatus.values.indexOf(status);
     final detail = [
-      if (status == ReportStatus.inProgress && progressPercent != null) '$progressPercent% done',
+      if (status == ReportStatus.inProgress && progressPercent != null)
+        '$progressPercent% done',
       ?assignedTeam,
     ].join(' · ');
 
@@ -44,9 +50,10 @@ class StatusTracker extends StatelessWidget {
                       child: _Connector(
                         fill: i < current
                             ? 1
-                            : (i == current && status == ReportStatus.inProgress)
-                                ? (progressPercent ?? 0).clamp(0, 100) / 100
-                                : 0,
+                            : (i == current &&
+                                  status == ReportStatus.inProgress)
+                            ? (progressPercent ?? 0).clamp(0, 100) / 100
+                            : 0,
                         color: color,
                       ),
                     ),
@@ -67,7 +74,9 @@ class StatusTracker extends StatelessWidget {
                       },
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: i == current ? FontWeight.w800 : FontWeight.w500,
+                        fontWeight: i == current
+                            ? FontWeight.w800
+                            : FontWeight.w500,
                         color: i <= current ? AppColors.ink : AppColors.muted,
                       ),
                     ),
@@ -85,7 +94,10 @@ class StatusTracker extends StatelessWidget {
                       detail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ),
                 ],

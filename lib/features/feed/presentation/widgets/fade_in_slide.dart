@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 /// Fades and slides a child up once when it first builds. Skipped when the
 /// OS "reduce motion" setting is on.
 class FadeInSlide extends StatefulWidget {
-  const FadeInSlide({super.key, required this.child, this.delay = Duration.zero});
+  const FadeInSlide({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+  });
 
   final Widget child;
   final Duration delay;
@@ -12,7 +16,8 @@ class FadeInSlide extends StatefulWidget {
   State<FadeInSlide> createState() => _FadeInSlideState();
 }
 
-class _FadeInSlideState extends State<FadeInSlide> with SingleTickerProviderStateMixin {
+class _FadeInSlideState extends State<FadeInSlide>
+    with SingleTickerProviderStateMixin {
   static const _run = Duration(milliseconds: 420);
 
   // The delay is folded into the curve (no Timer), so nothing is left
@@ -40,7 +45,10 @@ class _FadeInSlideState extends State<FadeInSlide> with SingleTickerProviderStat
     return FadeTransition(
       opacity: _curve,
       child: SlideTransition(
-        position: Tween(begin: const Offset(0, 0.08), end: Offset.zero).animate(_curve),
+        position: Tween(
+          begin: const Offset(0, 0.08),
+          end: Offset.zero,
+        ).animate(_curve),
         child: widget.child,
       ),
     );

@@ -5,7 +5,12 @@ import '../../../../core/theme/app_theme.dart';
 
 /// Pill-shaped upvote with a little bounce and haptic tick when tapped.
 class UpvoteButton extends StatefulWidget {
-  const UpvoteButton({super.key, required this.count, required this.active, required this.onTap});
+  const UpvoteButton({
+    super.key,
+    required this.count,
+    required this.active,
+    required this.onTap,
+  });
 
   final int count;
   final bool active;
@@ -15,8 +20,12 @@ class UpvoteButton extends StatefulWidget {
   State<UpvoteButton> createState() => _UpvoteButtonState();
 }
 
-class _UpvoteButtonState extends State<UpvoteButton> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
+class _UpvoteButtonState extends State<UpvoteButton>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+  );
   late final _scale = TweenSequence([
     TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.35), weight: 40),
     TweenSequenceItem(tween: Tween(begin: 1.35, end: 1.0), weight: 60),
@@ -49,7 +58,9 @@ class _UpvoteButtonState extends State<UpvoteButton> with SingleTickerProviderSt
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: widget.active ? AppColors.primary.withValues(alpha: 0.1) : Colors.transparent,
+            color: widget.active
+                ? AppColors.primary.withValues(alpha: 0.1)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Row(
@@ -58,7 +69,9 @@ class _UpvoteButtonState extends State<UpvoteButton> with SingleTickerProviderSt
               ScaleTransition(
                 scale: _scale,
                 child: Icon(
-                  widget.active ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+                  widget.active
+                      ? Icons.thumb_up_alt_rounded
+                      : Icons.thumb_up_alt_outlined,
                   size: 19,
                   color: color,
                 ),
@@ -67,7 +80,10 @@ class _UpvoteButtonState extends State<UpvoteButton> with SingleTickerProviderSt
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 transitionBuilder: (child, a) => SlideTransition(
-                  position: Tween(begin: const Offset(0, 0.5), end: Offset.zero).animate(a),
+                  position: Tween(
+                    begin: const Offset(0, 0.5),
+                    end: Offset.zero,
+                  ).animate(a),
                   child: FadeTransition(opacity: a, child: child),
                 ),
                 child: Text(

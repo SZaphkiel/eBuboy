@@ -19,7 +19,11 @@ class AlertHeroCard extends StatelessWidget {
         gradient: AppColors.alertGradient,
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
-          BoxShadow(color: Color(0x40FF5A5F), blurRadius: 24, offset: Offset(0, 10)),
+          BoxShadow(
+            color: Color(0x40FF5A5F),
+            blurRadius: 24,
+            offset: Offset(0, 10),
+          ),
         ],
       ),
       child: Stack(
@@ -48,7 +52,10 @@ class AlertHeroCard extends StatelessWidget {
                     const Spacer(),
                     Text(
                       timeAgo(post.createdAt),
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -66,17 +73,27 @@ class AlertHeroCard extends StatelessWidget {
                   post.body,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                  style: text.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.92),
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
                     if (post.locationLabel != null)
                       Flexible(
-                        child: _GlassTag(icon: Icons.place_rounded, label: post.locationLabel!),
+                        child: _GlassTag(
+                          icon: Icons.place_rounded,
+                          label: post.locationLabel!,
+                        ),
                       ),
                     const SizedBox(width: 8),
-                    _GlassTag(icon: Icons.verified_rounded, label: post.authorName),
+                    Flexible(
+                      child: _GlassTag(
+                        icon: Icons.verified_rounded,
+                        label: post.authorName,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -95,13 +112,13 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.10),
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.white.withValues(alpha: 0.10),
+    ),
+  );
 }
 
 class _GlassTag extends StatelessWidget {
@@ -128,7 +145,11 @@ class _GlassTag extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -144,9 +165,12 @@ class _LiveDot extends StatefulWidget {
   State<_LiveDot> createState() => _LiveDotState();
 }
 
-class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
-    ..repeat();
+class _LiveDotState extends State<_LiveDot>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
 
   @override
   void dispose() {
@@ -181,8 +205,11 @@ class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin 
   }
 
   Widget _dot() => Container(
-        width: 8,
-        height: 8,
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-      );
+    width: 8,
+    height: 8,
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+    ),
+  );
 }

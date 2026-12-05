@@ -59,7 +59,11 @@ class CategoryTag extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             category.shortLabel,
-            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

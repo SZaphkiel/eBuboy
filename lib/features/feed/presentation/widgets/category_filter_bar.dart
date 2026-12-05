@@ -74,7 +74,13 @@ class _Pill extends StatelessWidget {
               color: selected ? color : Colors.white,
               borderRadius: BorderRadius.circular(999),
               boxShadow: selected
-                  ? [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 4))]
+                  ? [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
                   : AppColors.softShadow,
             ),
             child: Row(

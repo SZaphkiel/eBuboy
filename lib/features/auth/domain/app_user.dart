@@ -18,6 +18,9 @@ class AppUser {
     required this.displayName,
     required this.role,
     this.purok,
+    this.street,
+    this.photoUrl,
+    this.position,
   });
 
   final String uid;
@@ -27,6 +30,30 @@ class AppUser {
   /// mirrored in `users/{uid}.role` for display only.
   final UserRole role;
   final String? purok;
+  final String? street;
+  final String? photoUrl;
+
+  /// Official title for admins, e.g. "Barangay Kagawad".
+  final String? position;
 
   bool get isAdmin => role == UserRole.admin;
+
+  String get initials {
+    final parts = displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty);
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
+
+  AppUser copyWith({String? displayName, String? purok, String? street}) =>
+      AppUser(
+        uid: uid,
+        displayName: displayName ?? this.displayName,
+        role: role,
+        purok: purok ?? this.purok,
+        street: street ?? this.street,
+        photoUrl: photoUrl,
+        position: position,
+      );
 }

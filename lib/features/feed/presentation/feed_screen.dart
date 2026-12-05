@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/status_bar_scrim.dart';
 import '../../auth/application/current_user_provider.dart';
 import '../application/feed_providers.dart';
 import '../domain/post.dart';
@@ -22,74 +23,87 @@ class FeedScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
 
     return Scaffold(
-      body: RefreshIndicator(
-        // Firestore streams are live; pull-to-refresh just re-subscribes.
-        onRefresh: () async {
-          ref.invalidate(feedProvider);
-          ref.invalidate(activeAlertsProvider);
-        },
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-          slivers: [
-            const SliverToBoxAdapter(child: FeedHeader()),
-            const SliverPersistentHeader(pinned: true, delegate: _ChipsHeader()),
-            // Live emergencies always stay on top, whatever filter is chosen.
-            SliverList.builder(
-              itemCount: alerts.length,
-              itemBuilder: (_, i) => FadeInSlide(
-                key: ValueKey('alert-${alerts[i].id}'),
-                child: AlertHeroCard(post: alerts[i]),
-              ),
+      body: StatusBarScrim(
+        child: RefreshIndicator(
+          // Firestore streams are live; pull-to-refresh just re-subscribes.
+          onRefresh: () async {
+            ref.invalidate(feedProvider);
+            ref.invalidate(activeAlertsProvider);
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
             ),
-            const SliverToBoxAdapter(child: _SectionTitle('Latest from the community')),
-            ...feed.when(
-              skipLoadingOnReload: true,
-              loading: () => [
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: CircularProgressIndicator()),
+            slivers: [
+              const SliverToBoxAdapter(child: FeedHeader()),
+              const SliverPersistentHeader(
+                pinned: true,
+                delegate: _ChipsHeader(),
+              ),
+              // Live emergencies always stay on top, whatever filter is chosen.
+              SliverList.builder(
+                itemCount: alerts.length,
+                itemBuilder: (_, i) => FadeInSlide(
+                  key: ValueKey('alert-${alerts[i].id}'),
+                  child: AlertHeroCard(post: alerts[i]),
                 ),
-              ],
-              error: (e, _) => [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _Message(
-                    emoji: '📡',
-                    title: "Can't reach the barangay feed",
-                    subtitle: 'Check your connection and pull down to retry.\n$e',
+              ),
+              const SliverToBoxAdapter(
+                child: _SectionTitle('Latest from the community'),
+              ),
+              ...feed.when(
+                skipLoadingOnReload: true,
+                loading: () => [
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
                   ),
-                ),
-              ],
-              data: (all) {
-                final posts = all.where((p) => !alertIds.contains(p.id)).toList();
-                if (posts.isEmpty) {
+                ],
+                error: (e, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _Message(
+                      emoji: '📡',
+                      title: "Can't reach the barangay feed",
+                      subtitle:
+                          'Check your connection and pull down to retry.\n$e',
+                    ),
+                  ),
+                ],
+                data: (all) {
+                  final posts = all
+                      .where((p) => !alertIds.contains(p.id))
+                      .toList();
+                  if (posts.isEmpty) {
+                    return [
+                      const SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _Message(
+                          emoji: '🌤️',
+                          title: 'All quiet here',
+                          subtitle:
+                              'Nothing in this category yet. Be the first to post!',
+                        ),
+                      ),
+                    ];
+                  }
                   return [
-                    const SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _Message(
-                        emoji: '🌤️',
-                        title: 'All quiet here',
-                        subtitle: 'Nothing in this category yet. Be the first to post!',
+                    SliverPadding(
+                      padding: const EdgeInsets.only(bottom: 100),
+                      sliver: SliverList.builder(
+                        itemCount: posts.length,
+                        itemBuilder: (_, i) => FadeInSlide(
+                          key: ValueKey(posts[i].id),
+                          delay: Duration(milliseconds: 50 * i.clamp(0, 6)),
+                          child: PostCard(post: posts[i]),
+                        ),
                       ),
                     ),
                   ];
-                }
-                return [
-                  SliverPadding(
-                    padding: const EdgeInsets.only(bottom: 100),
-                    sliver: SliverList.builder(
-                      itemCount: posts.length,
-                      itemBuilder: (_, i) => FadeInSlide(
-                        key: ValueKey(posts[i].id),
-                        delay: Duration(milliseconds: 50 * i.clamp(0, 6)),
-                        child: PostCard(post: posts[i]),
-                      ),
-                    ),
-                  ),
-                ];
-              },
-            ),
-          ],
+                },
+              ),
+            ],
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -113,13 +127,23 @@ class _ChipsHeader extends SliverPersistentHeaderDelegate {
   double get maxExtent => CategoryFilterBar.height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
         color: AppColors.background,
         boxShadow: overlapsContent || shrinkOffset > 0
-            ? const [BoxShadow(color: Color(0x14101828), blurRadius: 8, offset: Offset(0, 2))]
+            ? const [
+                BoxShadow(
+                  color: Color(0x14101828),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ]
             : null,
       ),
       child: const CategoryFilterBar(),
@@ -141,14 +165,22 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink),
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          color: AppColors.ink,
+        ),
       ),
     );
   }
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.emoji, required this.title, required this.subtitle});
+  const _Message({
+    required this.emoji,
+    required this.title,
+    required this.subtitle,
+  });
 
   final String emoji;
   final String title;
@@ -162,7 +194,10 @@ class _Message extends StatelessWidget {
         children: [
           Text(emoji, style: const TextStyle(fontSize: 48)),
           const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 6),
           Text(
             subtitle,
